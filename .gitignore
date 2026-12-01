@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+
+# 별도 저장소. README의 설치 절차대로 각자 clone한다
+openMotor/

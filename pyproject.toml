@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "srm_sim"
+version = "0.1.0"
+description = "openMotor(motorlib) 0.6.2 기반 고체 로켓 모터 시뮬레이터 래퍼"
+requires-python = ">=3.10"
+# openMotor(motorlib)는 별도로 설치한다: pip install -e ./openMotor
+dependencies = ["numpy", "PyYAML"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools]
+packages = ["srm_sim"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
