@@ -5,12 +5,26 @@ import sys
 import numpy as np
 
 
-def generate_curve(seed, points=None):
+def _segment_widths(rng, count, width_mode):
+    # Boundaries and midpoints fall on the coarsest grid (101 samples).
+    remaining = 50 - 3 * count
+    if width_mode == "balanced":
+        extra = rng.multinomial(remaining, np.full(count, 1 / count))
+    elif width_mode == "varied":
+        # Stars and bars: every admissible allocation is equally likely.
+        slots = remaining + count - 1
+        bars = np.sort(rng.choice(slots, count - 1, replace=False))
+        extra = np.diff(np.r_[-1, bars, slots]) - 1
+    else:
+        raise ValueError("width_mode must be balanced or varied")
+    return 2 * (3 + extra)
+
+
+def generate_curve(seed, points=None, *, width_mode="varied"):
     """Return x and y; changing the sampling density preserves the function."""
     rng = np.random.default_rng(seed)
     count = int(rng.integers(3, 7))
-    # Boundaries and midpoints fall on the coarsest grid (101 samples).
-    widths = 2 * (3 + rng.multinomial(50 - 3 * count, np.full(count, 1 / count)))
+    widths = _segment_widths(rng, count, width_mode)
     bounds = np.r_[0, np.cumsum(widths)]
     heights = rng.uniform(0.1, 0.9, count + 1)
     shapes = rng.choice(["linear", "quadratic", "log", "cosine", "gaussian", "flat"], count)
@@ -56,8 +70,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--points", type=int, choices=(101, 201, 301))
+    parser.add_argument("--width-mode", choices=("balanced", "varied"), default="varied")
     parser.add_argument("--out", help="CSV path (default: standard output)")
     args = parser.parse_args()
-    x, y = generate_curve(args.seed, args.points)
+    x, y = generate_curve(args.seed, args.points, width_mode=args.width_mode)
     np.savetxt(args.out or sys.stdout, np.column_stack([x, y]), delimiter=",",
                header="time,value", comments="", fmt="%.16g")
