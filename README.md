@@ -29,6 +29,27 @@ python scripts/generate_curve.py --seed 42 --points 201 --out target.csv
 순서로 같은 통과 상태 안에서 비교한다. 동점은 구간 수가 적은 후보를 우선한다.
 `rank=1`이 선택된 후보이고 `cost`는 기존 방식과 비교하기 위한 값이다.
 
+### 생성부터 순위 확인까지 (PowerShell)
+
+저장소 루트에서 실행한다. 아래 예제는 시드 42의 목표를 생성한 뒤, 같은 CSV로
+네 후보를 평가한다. `segments`는 근사에 사용한 **직선 구간 수**다.
+
+```powershell
+python scripts/generate_curve.py --seed 42 --points 201 --width-mode varied --out target-42.csv
+python scripts/compare_curve_fits.py target-42.csv --rho 0.05 | ConvertFrom-Csv |
+    Sort-Object { [int]$_.rank } | Format-Table rank,segments,max_error,mae,passed
+```
+
+| 순위 | 직선 구간 수 | 최대 오차 | 평균 절대 오차 | 통과 |
+|---:|---:|---:|---:|:---:|
+| 1 | 5 | 41.07% | 16.06% | 아니오 |
+| 2 | 4 | 43.80% | 14.93% | 아니오 |
+| 3 | 6 | 76.75% | 21.08% | 아니오 |
+| 4 | 3 | 78.72% | 24.43% | 아니오 |
+
+5구간 후보는 4구간보다 평균 오차가 컸지만, 최대 오차가 줄어 최종 비용이
+16.14에서 15.85로 낮아졌다. 이 사례에서는 1위도 두 허용 기준을 초과한다.
+
 ## 설치
 
 Python 3.10 이상. 저장소 루트에서 실행한다.
