@@ -4,6 +4,18 @@ openMotor **0.6.2**의 `motorlib`을 import해서 쓰는 고체 로켓 모터 �
 강화학습용으로 dict/.ric 입력, 구조화된 결과, 배치 실행, 리샘플링을 제공한다.
 openMotor 소스는 수정하지 않으며 GUI 코드(`uilib`)에 의존하지 않는다.
 
+## 합성 목표 곡선 생성
+
+합성 목표 곡선 CSV만 필요하면 NumPy가 있는 환경에서 아래 명령을 실행한다.
+
+```powershell
+python scripts/generate_curve.py --seed 42 --points 201 --out target.csv
+```
+
+`time`은 0~1 진행률, `value`는 최댓값이 1인 상대 높이다. 같은 시드에서 점 수를
+101·201·301로 바꾸면 같은 함수를 다른 밀도로 기록한다. 점 수를 생략하면 세 값
+중 하나를 선택한다. 수평선 또는 3~6개 구간을 연결한 합성 함수가 생성된다.
+
 ## 설치
 
 Python 3.10 이상. 저장소 루트에서 실행한다.
