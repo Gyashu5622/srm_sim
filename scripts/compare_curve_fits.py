@@ -7,6 +7,19 @@ import sys
 import numpy as np
 
 
+def rank_fits(rows, rho):
+    """Rank by pass status, then error with excess and complexity costs."""
+    for row in rows:
+        worst = max(row["max_error"] / 0.05, row["mae"] / 0.02)
+        row["excess"] = 0.0 if row["passed"] else max(0.0, worst - 1)
+        multiplier = 1 + rho * (row["segments"] - 3) / 3
+        row["adjusted_cost"] = (row["error"] + row["excess"]) * multiplier
+    ordered = sorted(rows, key=lambda row: (not row["passed"], row["adjusted_cost"],
+                                             row["segments"]))
+    for rank, row in enumerate(ordered, start=1):
+        row["rank"] = rank
+
+
 def compare_fits(x, y, rho=0.05):
     x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
     if x.ndim != 1 or x.shape != y.shape or len(x) < 2:
@@ -39,6 +52,7 @@ def compare_fits(x, y, rho=0.05):
         cost = error * (1 + rho * (k - 3) / 3)
         rows.append(dict(segments=k, max_error=maximum, mae=mean, error=error, cost=cost,
                          passed=maximum <= 0.05 + 1e-9 and mean <= 0.02 + 1e-9))
+    rank_fits(rows, rho)
     return rows
 
 

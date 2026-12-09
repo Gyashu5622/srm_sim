@@ -21,6 +21,14 @@ python scripts/generate_curve.py --seed 42 --points 201 --out target.csv
 균등하게 뽑는다. 이전 버전의 시드로 같은 CSV를 재현하려면
 `--width-mode balanced`를 지정한다. 근사 비교 스크립트의 후보는 등간격 직선이다.
 
+`python scripts/compare_curve_fits.py target.csv`로 3~6구간 후보의 점수를 계산한다.
+최대 오차 5%, 평균 절대 오차 2%를 모두 만족한 후보에 순위 우선권을 준다.
+각 오차를 해당 허용치로 나눈 값의 평균이 `error`이고, 두 비율 중 큰 값이
+1을 넘은 양이 `excess`다(경계 허용 오차 안에서 통과하면 0).
+`adjusted_cost = (error + excess) × (1 + rho × (구간 수 − 3) / 3)`가 낮은
+순서로 같은 통과 상태 안에서 비교한다. 동점은 구간 수가 적은 후보를 우선한다.
+`rank=1`이 선택된 후보이고 `cost`는 기존 방식과 비교하기 위한 값이다.
+
 ## 설치
 
 Python 3.10 이상. 저장소 루트에서 실행한다.
