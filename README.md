@@ -6,6 +6,8 @@ openMotor 소스는 수정하지 않으며 GUI 코드(`uilib`)에 의존하지 �
 
 ## 합성 목표 곡선 생성
 
+처음 실행하는 팀원은 [합성 곡선 생성과 평가 사용 설명서](docs/SYNTHETIC_CURVES_KO.md)에서 Windows 설치, CSV 각 열의 뜻, 시드 42의 순위 계산 예시를 확인할 수 있다.
+
 합성 목표 곡선 CSV만 필요하면 NumPy가 있는 환경에서 아래 명령을 실행한다.
 
 ```powershell
